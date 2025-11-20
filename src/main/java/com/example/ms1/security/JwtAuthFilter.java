@@ -34,14 +34,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         String tenantHeader = request.getHeader("X-Tenant-Id");
 
-        // Validate tenant header
+        // Validate tenant header - Missing X-Tenant-Id → 400 Bad Request
         if (tenantHeader == null || tenantHeader.isBlank()) {
-            response.sendError(400, "Missing X-Tenant-Id header");
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing X-Tenant-Id header");
             return;
         }
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.sendError(401, "Missing or invalid Authorization header");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing or invalid Authorization header");
             return;
         }
 
@@ -52,9 +52,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             String jwtTenant = jwtUtils.getTenantId(claims);
 
-            // Cross-tenant access check
+            // Cross-tenant access check - Cross-tenant access → 403 Forbidden
             if (!tenantHeader.equals(jwtTenant)) {
-                response.sendError(403, "Cross-tenant access denied");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Cross-tenant access denied");
                 return;
             }
 
@@ -79,7 +79,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(auth);
 
         } catch (Exception e) {
-            response.sendError(401, "Invalid JWT");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid JWT");
             return;
         }
 
