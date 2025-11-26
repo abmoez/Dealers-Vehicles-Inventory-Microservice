@@ -47,7 +47,7 @@ public class DealerService {
 
         
         Dealer dealer = dealerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dealer", "id", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Dealer not found with id: " + id));
         
         return dealerMapper.toResponse(dealer);
     }
@@ -66,7 +66,7 @@ public class DealerService {
 
         
         Dealer dealer = dealerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dealer", "id", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Dealer not found with id: " + id));
         
         // Check if email already exists for another dealer in the same tenant
         if (request.email() != null && !request.email().isBlank()) {
@@ -85,7 +85,7 @@ public class DealerService {
 
         
         Dealer dealer = dealerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dealer", "id", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Dealer not found with id: " + id));
         
         dealerRepository.delete(dealer);
     }
