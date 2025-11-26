@@ -3,6 +3,7 @@ package com.example.ms1.repository.specification;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.example.ms1.entity.Vehicle;
+import com.example.ms1.enums.SubscriptionTypeEnum;
 import com.example.ms1.enums.VehicleStatusEnum;
 
 public class VehicleSpecification {
@@ -31,6 +32,10 @@ public class VehicleSpecification {
             }
             return cb.conjunction();
         };
+    }
+
+    public static Specification<Vehicle> hasDealerSubscriptionType(SubscriptionTypeEnum subscriptionType) {
+        return (root, query, cb) -> cb.equal(root.get("dealer").get("subscriptionType"), subscriptionType);
     }
 }
 

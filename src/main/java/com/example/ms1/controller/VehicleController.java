@@ -42,17 +42,22 @@ public class VehicleController {
     
     @GetMapping
     public ResponseEntity<Page<VehicleResponse>> getAllVehicles(
-            @Valid @ModelAttribute VehicleSearchRequest searchRequest,
+            @RequestParam(required = false) String model,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer priceMin,
+            @RequestParam(required = false) Integer priceMax,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "ASC") Sort.Direction sortDir) {
+            @RequestParam(defaultValue = "ASC") Sort.Direction sortDir,
+            @RequestParam(required = false) String subscription) {
         
         Sort sort = Sort.by(sortDir, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
         
+        VehicleSearchRequest searchRequest = new VehicleSearchRequest(model, status, priceMin, priceMax);
         Page<VehicleResponse> vehicles = vehicleService.getAllVehicles(
-                searchRequest, pageable);
+                searchRequest, pageable, subscription);
         return ResponseEntity.ok(vehicles);
     }
     

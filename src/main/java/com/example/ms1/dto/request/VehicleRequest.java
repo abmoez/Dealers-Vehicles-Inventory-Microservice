@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotNull;
 
 import com.example.ms1.enums.VehicleStatusEnum;
 
-import java.util.UUID;
-
 public record VehicleRequest(
         @NotBlank(message = "Model is required")
         String model,
@@ -17,10 +15,7 @@ public record VehicleRequest(
         Integer price,
         
         @NotNull(message = "Status is required")
-        VehicleStatusEnum status,
-        
-        @NotNull(message = "Dealer ID is required")
-        UUID dealerId
+        VehicleStatusEnum status
 ) {
 }
 
