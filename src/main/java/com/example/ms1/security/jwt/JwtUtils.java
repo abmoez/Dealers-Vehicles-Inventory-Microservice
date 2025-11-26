@@ -26,7 +26,7 @@ public class JwtUtils {
     }
 
     public String getTenantId(Claims claims) {
-        return claims.get("tenant_id", String.class);
+        return claims.get("tenantId", String.class);
     }
 
     public List<String> getRoles(Claims claims) {
