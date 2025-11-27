@@ -1,263 +1,136 @@
-# MS1 - Multi-Tenant Inventory Management Microservice
+# Inventory Management Microservice (MS1)
 
-A Spring Boot-based microservice for managing dealers and their vehicle inventory in a multi-tenant environment. This service provides comprehensive CRUD operations for dealers and vehicles, with role-based access control and tenant isolation.
+A robust, multi-tenant inventory management microservice built with Spring Boot. This service handles dealer and vehicle management with comprehensive CRUD operations, advanced search capabilities, and provides secure, tenant-isolated operations with JWT-based authentication.
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
 - [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
 - [Configuration](#configuration)
-- [Authentication & Authorization](#authentication--authorization)
-- [JWT Claims Structure](#jwt-claims-structure)
-- [API Documentation](#api-documentation)
-- [Multi-Tenancy](#multi-tenancy)
-- [Database Schema](#database-schema)
 - [Running the Application](#running-the-application)
-- [Project Structure](#project-structure)
+- [API Documentation](#api-documentation)
+- [Security](#security)
+- [Database Schema](#database-schema)
+- [Architecture](#architecture)
 - [Error Handling](#error-handling)
-- [Security Considerations](#security-considerations)
+- [Building and Deployment](#building-and-deployment)
+- [Development](#development)
 
 ## Overview
 
-MS1 is a multi-tenant inventory management system that enables dealers to manage their vehicle inventory. The service implements:
+MS1 is an inventory management microservice that provides:
 
-- **Multi-tenancy**: Complete tenant isolation at the data level
-- **Role-based Access Control**: Different permissions for `GLOBAL_ADMIN` and `USER` roles
-- **JWT Authentication**: Secure token-based authentication
-- **RESTful API**: Comprehensive REST endpoints for dealers and vehicles
-- **Advanced Search**: Filtering and pagination capabilities for vehicles
+- **Dealer Management**: Create, read, update, and delete dealers with tenant isolation
+- **Vehicle Management**: Full CRUD operations for vehicles with advanced search and filtering
+- **Multi-Tenant Support**: Tenant isolation with cross-tenant access prevention
+- **Advanced Search**: Filter vehicles by model, status, price range, and subscription type
+- **Role-Based Access Control**: Different permissions for `GLOBAL_ADMIN` and `USER` roles
+- **JWT Authentication**: Secure API access with role-based authorization
 
 ## Features
 
-### Dealer Management
-- Create, read, update, and delete dealers
-- Tenant-scoped dealer operations
-- Email uniqueness validation per tenant
-- Subscription type management (BASIC/PREMIUM)
-
-### Vehicle Management
-- Full CRUD operations for vehicles
-- Advanced search with multiple filters:
-  - Model name (case-insensitive partial match)
-  - Status (AVAILABLE/SOLD)
-  - Price range (min/max)
-  - Subscription type filter (PREMIUM dealers only)
-- Pagination and sorting support
-- Automatic association with dealer from JWT claims
-
-### Admin Features
-- Dealer count statistics by subscription type (GLOBAL_ADMIN only)
-- Cross-tenant analytics
-
-### Security Features
-- JWT token validation
-- Tenant isolation enforcement
-- Cross-tenant access prevention
-- Role-based endpoint protection
+- ✅ **Multi-Tenant Architecture**: Complete tenant isolation with tenant context management
+- ✅ **JWT Authentication**: Secure token-based authentication with role extraction
+- ✅ **Comprehensive CRUD Operations**: Full create, read, update, delete for dealers and vehicles
+- ✅ **Advanced Vehicle Search**: Multi-criteria filtering with pagination and sorting
+- ✅ **Comprehensive Error Handling**: Global exception handling with detailed error responses
+- ✅ **Input Validation**: Request validation using Jakarta Bean Validation
+- ✅ **Spring Actuator**: Health checks and monitoring endpoints
+- ✅ **PostgreSQL Integration**: Reliable data persistence with JPA/Hibernate
+- ✅ **JPA Specifications**: Dynamic query building for complex searches
 
 ## Technology Stack
 
-- **Java**: 21
-- **Spring Boot**: 3.5.7
-- **Spring Security**: JWT-based authentication
-- **Spring Data JPA**: Data persistence layer
-- **Hibernate**: ORM framework
-- **PostgreSQL**: Database
-- **JWT (jjwt)**: 0.12.3 for token handling
-- **Lombok**: Code generation
-- **Maven**: Build tool
-
-## Architecture
-
-The microservice follows a layered architecture:
-
-```
-Controller Layer (REST APIs)
-    ↓
-Service Layer (Business Logic)
-    ↓
-Repository Layer (Data Access)
-    ↓
-Database (PostgreSQL)
-```
-
-**Key Components:**
-- **Controllers**: Handle HTTP requests and responses
-- **Services**: Implement business logic and transaction management
-- **Repositories**: Data access using Spring Data JPA
-- **Security Filter**: JWT validation and tenant context management
-- **Specifications**: Dynamic query building for complex searches
-- **Mappers**: Entity-DTO conversion
+- **Framework**: Spring Boot 3.5.7
+- **Java Version**: 21
+- **Database**: PostgreSQL
+- **ORM**: Spring Data JPA / Hibernate
+- **Security**: Spring Security with JWT (JJWT 0.12.3)
+- **Build Tool**: Maven
+- **Validation**: Jakarta Bean Validation
+- **Monitoring**: Spring Boot Actuator
 
 ## Prerequisites
 
-Before running the application, ensure you have:
+Before running this microservice, ensure you have:
 
-- **Java 21** or higher
-- **Maven 3.6+**
-- **PostgreSQL 12+** (running and accessible)
-- **JWT Secret Key** (for token validation)
-
-## Installation & Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd ms1
-```
-
-### 2. Database Setup
-
-Create a PostgreSQL database:
-
-```sql
-CREATE DATABASE postgres;
-```
-
-Or use an existing database and update the connection string in `application.properties`.
-
-### 3. Configure Application Properties
-
-Update `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5433/postgres
-spring.datasource.username=postgres
-spring.datasource.password=your_password
-jwt.secret=your_jwt_secret_key_here
-```
-
-**Important**: 
-- Update the database connection details
-- Set a secure JWT secret key (minimum 256 bits recommended)
-- The JWT secret must match the one used to sign tokens
-
-### 4. Build the Application
-
-```bash
-mvn clean install
-```
-
-### 5. Run the Application
-
-```bash
-mvn spring-boot:run
-```
-
-Or run the JAR file:
-
-```bash
-java -jar target/ms1-0.0.1-SNAPSHOT.jar
-```
-
-The application will start on `http://localhost:8080` by default.
+- **Java 21** or higher installed
+- **Maven 3.6+** installed
+- **PostgreSQL** database running (default: port 5433)
+- **JWT Secret Key** configured (for token validation)
 
 ## Configuration
 
 ### Application Properties
 
-| Property | Description | Default |
-|----------|-------------|---------|
-| `spring.datasource.url` | PostgreSQL connection URL | - |
-| `spring.datasource.username` | Database username | - |
-| `spring.datasource.password` | Database password | - |
-| `jwt.secret` | Secret key for JWT validation | - |
-| `spring.jpa.hibernate.ddl-auto` | Hibernate DDL mode | `update` |
-| `spring.jpa.show-sql` | Show SQL queries in logs | `true` |
+The service is configured via `src/main/resources/application.properties`:
+
+```properties
+# Application
+spring.application.name=ms1
+
+# Database Configuration
+spring.datasource.url=jdbc:postgresql://localhost:5433/postgres
+spring.datasource.username=postgres
+spring.datasource.password=mypassword
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# JPA/Hibernate Configuration
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# JWT Configuration
+jwt.secret=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+```
 
 ### Environment Variables
 
-You can override properties using environment variables:
+For production, consider using environment variables:
 
 ```bash
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/postgres
 export SPRING_DATASOURCE_USERNAME=postgres
 export SPRING_DATASOURCE_PASSWORD=your_password
-export JWT_SECRET=your_jwt_secret
+export JWT_SECRET=your_jwt_secret_key
 ```
 
-## Authentication & Authorization
+## Running the Application
 
-### Authentication Flow
+### 1. Start PostgreSQL Database
 
-1. Client sends request with JWT token in `Authorization` header
-2. Client includes tenant ID in `X-Tenant-Id` header
-3. `JwtAuthFilter` validates:
-   - Token presence and format
-   - Token signature and expiration
-   - Tenant ID header presence
-   - Tenant ID matches JWT tenant claim
-4. Security context is populated with user details
-5. Request proceeds to controller
+Ensure PostgreSQL is running on port 5433 (or update the configuration):
 
-### Required Headers
-
-All authenticated requests must include:
-
-```
-Authorization: Bearer <jwt_token>
-X-Tenant-Id: <tenant_id>
+```bash
+# Using Docker
+docker run -d \
+  --name postgres-ms1 \
+  -e POSTGRES_PASSWORD=mypassword \
+  -e POSTGRES_DB=postgres \
+  -p 5433:5432 \
+  postgres:latest
 ```
 
-### Authorization Rules
+### 2. Build the Application
 
-- **`/admin/**`**: Requires `GLOBAL_ADMIN` role
-- **`/vehicles/**`**: Requires authentication (any role)
-- **`/dealers/**`**: Requires authentication (any role)
-
-### Error Responses
-
-| Status Code | Scenario |
-|-------------|----------|
-| `400 Bad Request` | Missing `X-Tenant-Id` header |
-| `401 Unauthorized` | Missing/invalid JWT token |
-| `403 Forbidden` | Cross-tenant access attempt or insufficient permissions |
-
-## JWT Claims Structure
-
-The microservice expects JWT tokens with the following claims structure:
-
-```json
-{
-  "sub": "5263d9c5-de53-4b86-bbc0-4a6c583474ce",  // Dealer ID (UUID)
-  "tenantId": "tenant_05",                        // Tenant identifier
-  "roles": [                                      // User roles
-    "GLOBAL_ADMIN"                                // or "USER"
-  ]
-}
+```bash
+mvn clean install
 ```
 
-### Claim Details
+### 3. Run the Application
 
-- **`sub` (Subject)**: The dealer's unique identifier (UUID format)
-  - Used to associate vehicles with dealers
-  - Extracted from JWT and used in vehicle creation/updates
-  
-- **`tenantId`**: The tenant identifier
-  - Must match the `X-Tenant-Id` header value
-  - Used for data isolation
-  - Stored in thread-local context during request processing
+```bash
+# Using Maven
+mvn spring-boot:run
 
-- **`roles`**: Array of user roles
-  - `GLOBAL_ADMIN`: Full access including admin endpoints
-  - `USER`: Standard user access (dealers and vehicles)
-
-### Example JWT Token
-
-```json
-{
-  "sub": "5263d9c5-de53-4b86-bbc0-4a6c583474ce",
-  "tenantId": "tenant_05",
-  "roles": ["USER"],
-  "iat": 1234567890,
-  "exp": 1234571490
-}
+# Or using the JAR file
+java -jar target/ms1-0.0.1-SNAPSHOT.jar
 ```
+
+The application will start on `http://localhost:8080` (default Spring Boot port).
 
 ## API Documentation
 
@@ -267,97 +140,32 @@ The microservice expects JWT tokens with the following claims structure:
 http://localhost:8080
 ```
 
-### Vehicle Endpoints
+### Authentication
 
-#### Create Vehicle
-```http
-POST /vehicles
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+All endpoints require JWT authentication. Include the following headers:
+
+- `Authorization: Bearer <JWT_TOKEN>`
+- `X-Tenant-Id: <TENANT_ID>`
+
+The `X-Tenant-Id` must match the tenant ID in the JWT token claims.
+
+### Endpoints
+
+#### 1. Create Dealer
+
+Creates a new dealer in the tenant.
+
+**Endpoint**: `POST /dealers`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
 Content-Type: application/json
-
-{
-  "model": "Toyota Camry",
-  "price": 25000,
-  "status": "AVAILABLE"
-}
 ```
 
-**Response:** `201 Created`
+**Request Body**:
 ```json
-{
-  "id": "uuid",
-  "model": "Toyota Camry",
-  "price": 25000,
-  "status": "AVAILABLE",
-  "dealerId": "5263d9c5-de53-4b86-bbc0-4a6c583474ce",
-  "dealerName": "Dealer Name"
-}
-```
-
-#### Get Vehicle by ID
-```http
-GET /vehicles/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
-```
-
-**Response:** `200 OK`
-
-#### Get All Vehicles (with filters)
-```http
-GET /vehicles?model=Toyota&status=AVAILABLE&priceMin=20000&priceMax=30000&subscription=PREMIUM&page=0&size=10&sortBy=price&sortDir=ASC
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
-```
-
-**Query Parameters:**
-- `model` (optional): Filter by model name (partial match, case-insensitive)
-- `status` (optional): Filter by status (`AVAILABLE` or `SOLD`)
-- `priceMin` (optional): Minimum price filter
-- `priceMax` (optional): Maximum price filter
-- `subscription` (optional): Filter by dealer subscription (`PREMIUM` only)
-- `page` (default: 0): Page number
-- `size` (default: 10): Page size
-- `sortBy` (default: `id`): Field to sort by
-- `sortDir` (default: `ASC`): Sort direction (`ASC` or `DESC`)
-
-**Response:** `200 OK` (Paginated)
-
-#### Update Vehicle
-```http
-PATCH /vehicles/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
-Content-Type: application/json
-
-{
-  "model": "Toyota Camry 2024",
-  "price": 27000,
-  "status": "SOLD"
-}
-```
-
-**Response:** `200 OK`
-
-#### Delete Vehicle
-```http
-DELETE /vehicles/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
-```
-
-**Response:** `204 No Content`
-
-### Dealer Endpoints
-
-#### Create Dealer
-```http
-POST /dealers
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
-Content-Type: application/json
-
 {
   "name": "ABC Motors",
   "email": "contact@abcmotors.com",
@@ -365,62 +173,312 @@ Content-Type: application/json
 }
 ```
 
-**Response:** `201 Created`
+**Request Fields**:
+- `name` (String, required): Dealer name
+- `email` (String, required, unique per tenant): Dealer email address
+- `subscriptionType` (Enum, required): Subscription type - `BASIC` or `PREMIUM`
 
-#### Get Dealer by ID
-```http
-GET /dealers/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+**Response** (201 Created):
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "ABC Motors",
+  "email": "contact@abcmotors.com",
+  "subscriptionType": "PREMIUM"
+}
 ```
 
-**Response:** `200 OK`
+#### 2. Get Dealer by ID
 
-#### Get All Dealers
-```http
-GET /dealers?page=0&size=10&sortBy=name&sortDir=ASC
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+Retrieves a dealer by ID.
+
+**Endpoint**: `GET /dealers/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
 ```
 
-**Response:** `200 OK` (Paginated)
+**Path Parameters**:
+- `id` (UUID): Dealer ID
 
-#### Update Dealer
-```http
-PATCH /dealers/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+**Response** (200 OK):
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "ABC Motors",
+  "email": "contact@abcmotors.com",
+  "subscriptionType": "PREMIUM"
+}
+```
+
+#### 3. Get All Dealers
+
+Retrieves all dealers with pagination and sorting.
+
+**Endpoint**: `GET /dealers`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+```
+
+**Query Parameters**:
+- `page` (Integer, optional, default: 0): Page number
+- `size` (Integer, optional, default: 10): Page size
+- `sortBy` (String, optional, default: "id"): Field to sort by
+- `sortDir` (String, optional, default: "ASC"): Sort direction - `ASC` or `DESC`
+
+**Response** (200 OK):
+```json
+{
+  "content": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "ABC Motors",
+      "email": "contact@abcmotors.com",
+      "subscriptionType": "PREMIUM"
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+#### 4. Update Dealer
+
+Updates an existing dealer.
+
+**Endpoint**: `PATCH /dealers/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
 Content-Type: application/json
+```
 
+**Path Parameters**:
+- `id` (UUID): Dealer ID
+
+**Request Body** (all fields optional):
+```json
 {
   "name": "ABC Motors Updated",
+  "email": "newemail@abcmotors.com",
   "subscriptionType": "BASIC"
 }
 ```
 
-**Response:** `200 OK`
-
-#### Delete Dealer
-```http
-DELETE /dealers/{id}
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+**Response** (200 OK):
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "ABC Motors Updated",
+  "email": "newemail@abcmotors.com",
+  "subscriptionType": "BASIC"
+}
 ```
 
-**Response:** `204 No Content`
+#### 5. Delete Dealer
 
-### Admin Endpoints
+Deletes a dealer by ID.
 
-#### Get Dealers Count by Subscription Type
-```http
-GET /admin/dealers/countBySubscription
-Authorization: Bearer <token>
-X-Tenant-Id: tenant_05
+**Endpoint**: `DELETE /dealers/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
 ```
 
-**Required Role:** `GLOBAL_ADMIN`
+**Path Parameters**:
+- `id` (UUID): Dealer ID
 
-**Response:** `200 OK`
+**Response** (204 No Content)
+
+#### 6. Create Vehicle
+
+Creates a new vehicle associated with the dealer from JWT claims.
+
+**Endpoint**: `POST /vehicles`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+Content-Type: application/json
+```
+
+**Request Body**:
+```json
+{
+  "model": "Toyota Camry",
+  "price": 25000,
+  "status": "AVAILABLE"
+}
+```
+
+**Request Fields**:
+- `model` (String, required): Vehicle model name
+- `price` (Integer, required, positive): Vehicle price
+- `status` (Enum, required): Vehicle status - `AVAILABLE` or `SOLD`
+
+**Response** (201 Created):
+```json
+{
+  "id": "660e8400-e29b-41d4-a716-446655440001",
+  "model": "Toyota Camry",
+  "price": 25000,
+  "status": "AVAILABLE",
+  "dealerId": "550e8400-e29b-41d4-a716-446655440000",
+  "dealerName": "ABC Motors"
+}
+```
+
+#### 7. Get Vehicle by ID
+
+Retrieves a vehicle by ID.
+
+**Endpoint**: `GET /vehicles/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+```
+
+**Path Parameters**:
+- `id` (UUID): Vehicle ID
+
+**Response** (200 OK):
+```json
+{
+  "id": "660e8400-e29b-41d4-a716-446655440001",
+  "model": "Toyota Camry",
+  "price": 25000,
+  "status": "AVAILABLE",
+  "dealerId": "550e8400-e29b-41d4-a716-446655440000",
+  "dealerName": "ABC Motors"
+}
+```
+
+#### 8. Search Vehicles
+
+Retrieves vehicles with advanced filtering, pagination, and sorting.
+
+**Endpoint**: `GET /vehicles`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+```
+
+**Query Parameters**:
+- `model` (String, optional): Filter by model name (partial match, case-insensitive)
+- `status` (Enum, optional): Filter by status - `AVAILABLE` or `SOLD`
+- `priceMin` (Integer, optional): Minimum price filter
+- `priceMax` (Integer, optional): Maximum price filter
+- `subscription` (Enum, optional): Filter by dealer subscription type - `PREMIUM` only
+- `page` (Integer, optional, default: 0): Page number
+- `size` (Integer, optional, default: 10): Page size
+- `sortBy` (String, optional, default: "id"): Field to sort by
+- `sortDir` (String, optional, default: "ASC"): Sort direction - `ASC` or `DESC`
+
+**Response** (200 OK):
+```json
+{
+  "content": [
+    {
+      "id": "660e8400-e29b-41d4-a716-446655440001",
+      "model": "Toyota Camry",
+      "price": 25000,
+      "status": "AVAILABLE",
+      "dealerId": "550e8400-e29b-41d4-a716-446655440000",
+      "dealerName": "ABC Motors"
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+#### 9. Update Vehicle
+
+Updates an existing vehicle.
+
+**Endpoint**: `PATCH /vehicles/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+Content-Type: application/json
+```
+
+**Path Parameters**:
+- `id` (UUID): Vehicle ID
+
+**Request Body** (all fields optional):
+```json
+{
+  "model": "Toyota Camry 2024",
+  "price": 27000,
+  "status": "SOLD"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": "660e8400-e29b-41d4-a716-446655440001",
+  "model": "Toyota Camry 2024",
+  "price": 27000,
+  "status": "SOLD",
+  "dealerId": "550e8400-e29b-41d4-a716-446655440000",
+  "dealerName": "ABC Motors"
+}
+```
+
+#### 10. Delete Vehicle
+
+Deletes a vehicle by ID.
+
+**Endpoint**: `DELETE /vehicles/{id}`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+```
+
+**Path Parameters**:
+- `id` (UUID): Vehicle ID
+
+**Response** (204 No Content)
+
+#### 11. Get Dealers Count by Subscription Type (Admin Only)
+
+Retrieves dealer count statistics grouped by subscription type. Requires `GLOBAL_ADMIN` role.
+
+**Endpoint**: `GET /admin/dealers/countBySubscription`
+
+**Headers**:
+```
+Authorization: Bearer <JWT_TOKEN>
+X-Tenant-Id: <TENANT_ID>
+```
+
+**Required Role**: `GLOBAL_ADMIN`
+
+**Response** (200 OK):
 ```json
 {
   "BASIC": 15,
@@ -428,64 +486,105 @@ X-Tenant-Id: tenant_05
 }
 ```
 
-## Multi-Tenancy
+### Example cURL Requests
 
-### Tenant Isolation
-
-The microservice implements **row-level multi-tenancy**:
-
-- Every entity (`Dealer`, `Vehicle`) includes a `tenantId` field
-- All queries automatically filter by tenant ID
-- Tenant ID is extracted from JWT token and validated against `X-Tenant-Id` header
-- Cross-tenant access is prevented at the security filter level
-
-### Tenant Context
-
-The tenant ID is stored in a thread-local context (`TenantContext`) during request processing:
-
-1. Extracted from JWT `tenantId` claim
-2. Validated against `X-Tenant-Id` header
-3. Stored in thread-local storage
-4. Used in all database queries
-5. Cleared after request completion
-
-### Tenant Validation Flow
-
+#### Create Dealer
+```bash
+curl -X POST http://localhost:8080/dealers \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "X-Tenant-Id: tenant_05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "ABC Motors",
+    "email": "contact@abcmotors.com",
+    "subscriptionType": "PREMIUM"
+  }'
 ```
-Request → JWT Validation → Extract tenantId from JWT
-    ↓
-Validate X-Tenant-Id header matches JWT tenantId
-    ↓
-Store in TenantContext
-    ↓
-All queries filter by tenantId
-    ↓
-Clear TenantContext
+
+#### Create Vehicle
+```bash
+curl -X POST http://localhost:8080/vehicles \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "X-Tenant-Id: tenant_05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "Toyota Camry",
+    "price": 25000,
+    "status": "AVAILABLE"
+  }'
 ```
+
+#### Search Vehicles
+```bash
+curl -X GET "http://localhost:8080/vehicles?model=Toyota&status=AVAILABLE&priceMin=20000&priceMax=30000&page=0&size=10" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "X-Tenant-Id: tenant_05"
+```
+
+#### Get Vehicle by ID
+```bash
+curl -X GET http://localhost:8080/vehicles/660e8400-e29b-41d4-a716-446655440001 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "X-Tenant-Id: tenant_05"
+```
+
+## Security
+
+### JWT Authentication
+
+The service uses JWT (JSON Web Tokens) for authentication. The JWT token must contain:
+
+- **Subject**: Dealer ID (UUID)
+- **tenantId**: Tenant identifier (must match `X-Tenant-Id` header)
+- **roles**: List of user roles
+
+### Security Features
+
+1. **JWT Validation**: All requests are validated against the configured JWT secret
+2. **Tenant Isolation**: Cross-tenant access is prevented - users can only access resources from their tenant
+3. **Role-Based Access**: Admin endpoints require `GLOBAL_ADMIN` role
+4. **Stateless Sessions**: Uses stateless session management
+
+### Security Configuration
+
+- **CSRF**: Disabled (stateless API)
+- **Session Management**: Stateless
+- **Filter Chain**: JWT authentication filter runs before Spring Security's default filters
+
+### JWT Token Structure
+
+Expected JWT claims:
+```json
+{
+  "sub": "5263d9c5-de53-4b86-bbc0-4a6c583474ce",
+  "tenantId": "tenant_05",
+  "roles": ["USER", "GLOBAL_ADMIN"]
+}
+```
+
+**Claim Details**:
+- `sub` (Subject): The dealer's unique identifier (UUID format), used to associate vehicles with dealers
+- `tenantId`: The tenant identifier, must match the `X-Tenant-Id` header value
+- `roles`: Array of user roles - `GLOBAL_ADMIN` for full access including admin endpoints, `USER` for standard access
 
 ## Database Schema
 
-### Dealer Entity
+### Dealer Table
 
 ```sql
 CREATE TABLE dealer (
     id UUID PRIMARY KEY,
     tenant_id VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL,
     subscription_type VARCHAR(50) NOT NULL,
     CONSTRAINT unique_email_per_tenant UNIQUE (email, tenant_id)
 );
+
+CREATE INDEX idx_dealer_tenant_id ON dealer(tenant_id);
 ```
 
-**Fields:**
-- `id`: UUID (primary key)
-- `tenantId`: Tenant identifier
-- `name`: Dealer name
-- `email`: Unique email per tenant
-- `subscriptionType`: `BASIC` or `PREMIUM`
-
-### Vehicle Entity
+### Vehicle Table
 
 ```sql
 CREATE TABLE vehicle (
@@ -497,213 +596,216 @@ CREATE TABLE vehicle (
     dealer_id UUID NOT NULL,
     FOREIGN KEY (dealer_id) REFERENCES dealer(id)
 );
-```
 
-**Fields:**
-- `id`: UUID (primary key)
-- `tenantId`: Tenant identifier
-- `model`: Vehicle model name
-- `price`: Vehicle price (integer)
-- `status`: `AVAILABLE` or `SOLD`
-- `dealerId`: Foreign key to dealer
-
-### Indexes
-
-Recommended indexes for performance:
-
-```sql
 CREATE INDEX idx_vehicle_tenant_id ON vehicle(tenant_id);
 CREATE INDEX idx_vehicle_dealer_id ON vehicle(dealer_id);
-CREATE INDEX idx_dealer_tenant_id ON dealer(tenant_id);
 CREATE INDEX idx_vehicle_status ON vehicle(status);
 CREATE INDEX idx_vehicle_price ON vehicle(price);
 ```
 
-## Running the Application
+### Enums
 
-### Development Mode
+**SubscriptionTypeEnum**:
+- `BASIC`
+- `PREMIUM`
 
-```bash
-mvn spring-boot:run
+**VehicleStatusEnum**:
+- `AVAILABLE`
+- `SOLD`
+
+## Architecture
+
+### Component Structure
+
+```
+com.example.ms1/
+├── controller/
+│   ├── AdminController.java          # Admin endpoints
+│   ├── DealerController.java         # Dealer CRUD operations
+│   └── VehicleController.java        # Vehicle CRUD operations
+├── dto/
+│   ├── request/
+│   │   ├── DealerRequest.java
+│   │   ├── DealerUpdateRequest.java
+│   │   ├── VehicleRequest.java
+│   │   ├── VehicleSearchRequest.java
+│   │   └── VehicleUpdateRequest.java
+│   └── response/
+│       ├── DealerResponse.java
+│       ├── PageResponse.java
+│       └── VehicleResponse.java
+├── entity/
+│   ├── Dealer.java                   # JPA entity
+│   └── Vehicle.java                  # JPA entity
+├── enums/
+│   ├── SubscriptionTypeEnum.java
+│   └── VehicleStatusEnum.java
+├── exception/
+│   ├── GlobalExceptionHandler.java
+│   ├── BadRequestException.java
+│   ├── ForbiddenException.java
+│   ├── ResourceNotFoundException.java
+│   └── ErrorResponse.java
+├── mapper/
+│   ├── DealerMapper.java             # Entity-DTO mapping
+│   └── VehicleMapper.java            # Entity-DTO mapping
+├── repository/
+│   ├── DealerRepository.java         # JPA repository
+│   ├── VehicleRepository.java        # JPA repository
+│   └── specification/
+│       └── VehicleSpecification.java # Dynamic query building
+├── security/
+│   ├── JwtAuthFilter.java            # JWT authentication filter
+│   ├── SecurityConfig.java           # Spring Security configuration
+│   ├── CustomUserPrincipal.java
+│   ├── jwt/
+│   │   ├── JwtUtils.java
+│   │   └── JwtProperties.java
+│   └── util/
+│       └── TenantContext.java        # Thread-local tenant storage
+├── service/
+│   ├── AdminService.java             # Admin business logic
+│   ├── DealerService.java            # Dealer business logic
+│   └── VehicleService.java           # Vehicle business logic
+└── Ms1Application.java               # Main application class
 ```
 
-### Production Mode
+### Request Flow
 
-1. Build the JAR:
+1. **Request Arrives** → `JwtAuthFilter` validates JWT and tenant
+2. **Tenant Context Set** → Tenant ID stored in thread-local storage
+3. **Controller** → Receives request and delegates to service
+4. **Service Layer** → Business logic execution
+5. **Repository** → Database operations with tenant filtering
+6. **Response** → DTO mapped and returned
+
+### Multi-Tenancy
+
+The microservice implements **row-level multi-tenancy**:
+
+- Every entity (`Dealer`, `Vehicle`) includes a `tenantId` field
+- All queries automatically filter by tenant ID
+- Tenant ID is extracted from JWT token and validated against `X-Tenant-Id` header
+- Cross-tenant access is prevented at the security filter level
+- Tenant ID is stored in thread-local context (`TenantContext`) during request processing
+
+## Error Handling
+
+The service provides comprehensive error handling with standardized error responses.
+
+### Error Response Format
+
+```json
+{
+  "timestamp": "2024-01-15T10:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "path": "/vehicles"
+}
+```
+
+### HTTP Status Codes
+
+- **200 OK**: Successful GET/PATCH request
+- **201 Created**: Resource successfully created
+- **204 No Content**: Successful DELETE request
+- **400 Bad Request**: Invalid input or missing required headers
+- **401 Unauthorized**: Missing or invalid JWT token
+- **403 Forbidden**: Cross-tenant access attempt or insufficient permissions
+- **404 Not Found**: Resource not found
+- **500 Internal Server Error**: Server-side error
+
+### Exception Types
+
+- `ResourceNotFoundException`: Dealer or vehicle not found
+- `BadRequestException`: Invalid request parameters
+- `ForbiddenException`: Cross-tenant access denied
+- `MethodArgumentNotValidException`: Validation errors
+- `ConstraintViolationException`: Constraint violations
+
+## Building and Deployment
+
+### Build JAR
+
 ```bash
 mvn clean package
 ```
 
-2. Run the JAR:
+The JAR file will be created at: `target/ms1-0.0.1-SNAPSHOT.jar`
+
+### Run JAR
+
 ```bash
 java -jar target/ms1-0.0.1-SNAPSHOT.jar
 ```
 
-### With Custom Profile
+### Docker Deployment
 
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=prod
+Create a `Dockerfile`:
+
+```dockerfile
+FROM openjdk:21-jdk-slim
+WORKDIR /app
+COPY target/ms1-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-### Docker (if configured)
+Build and run:
 
 ```bash
 docker build -t ms1:latest .
-docker run -p 8080:8080 ms1:latest
+
+docker run -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5433/postgres \
+  -e SPRING_DATASOURCE_USERNAME=postgres \
+  -e SPRING_DATASOURCE_PASSWORD=mypassword \
+  ms1:latest
 ```
 
-## Project Structure
+### Production Considerations
+
+1. **Database**: Use connection pooling and proper database configuration
+2. **JWT Secret**: Store securely (environment variables, secrets manager)
+3. **Logging**: Configure appropriate log levels
+4. **Monitoring**: Enable Spring Actuator endpoints for production monitoring
+5. **SSL/TLS**: Use HTTPS in production
+6. **Rate Limiting**: Consider implementing rate limiting
+7. **Caching**: Consider caching for frequently accessed data
+
+## Development
+
+### Project Structure
+
+The project follows standard Spring Boot Maven structure:
 
 ```
 ms1/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/ms1/
-│   │   │   ├── controller/          # REST controllers
-│   │   │   │   ├── AdminController.java
-│   │   │   │   ├── DealerController.java
-│   │   │   │   └── VehicleController.java
-│   │   │   ├── service/             # Business logic
-│   │   │   │   ├── AdminService.java
-│   │   │   │   ├── DealerService.java
-│   │   │   │   └── VehicleService.java
-│   │   │   ├── repository/         # Data access
-│   │   │   │   ├── DealerRepository.java
-│   │   │   │   ├── VehicleRepository.java
-│   │   │   │   └── specification/  # JPA Specifications
-│   │   │   │       └── VehicleSpecification.java
-│   │   │   ├── entity/             # JPA entities
-│   │   │   │   ├── Dealer.java
-│   │   │   │   └── Vehicle.java
-│   │   │   ├── dto/                # Data transfer objects
-│   │   │   │   ├── request/
-│   │   │   │   └── response/
-│   │   │   ├── mapper/             # Entity-DTO mappers
-│   │   │   │   ├── DealerMapper.java
-│   │   │   │   └── VehicleMapper.java
-│   │   │   ├── security/           # Security configuration
-│   │   │   │   ├── JwtAuthFilter.java
-│   │   │   │   ├── SecurityConfig.java
-│   │   │   │   ├── jwt/
-│   │   │   │   └── util/
-│   │   │   ├── enums/              # Enumerations
-│   │   │   │   ├── SubscriptionTypeEnum.java
-│   │   │   │   └── VehicleStatusEnum.java
-│   │   │   ├── exception/          # Exception handling
-│   │   │   │   └── GlobalExceptionHandler.java
-│   │   │   └── Ms1Application.java # Main application class
 │   │   └── resources/
 │   │       └── application.properties
-│   └── test/                       # Test files
-└── pom.xml                         # Maven configuration
+│   └── test/
+├── pom.xml
+└── README.md
 ```
 
-## Error Handling
+### Key Dependencies
 
-The microservice uses a global exception handler to provide consistent error responses:
+- `spring-boot-starter-web`: REST API support
+- `spring-boot-starter-data-jpa`: Database persistence
+- `spring-boot-starter-security`: Security framework
+- `spring-boot-starter-validation`: Input validation
+- `spring-boot-starter-actuator`: Monitoring and health checks
+- `jjwt`: JWT token handling
+- `postgresql`: PostgreSQL driver
+- `lombok`: Boilerplate code reduction
 
-### Error Response Format
+### Code Style
 
-```json
-{
-  "timestamp": "2025-11-27T01:00:00.000+00:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Vehicle not found with id: uuid",
-  "path": "/vehicles/uuid"
-}
-```
-
-### Common Error Scenarios
-
-| Status | Error | Description |
-|--------|-------|-------------|
-| 400 | Bad Request | Missing required headers, invalid request body |
-| 401 | Unauthorized | Invalid or missing JWT token |
-| 403 | Forbidden | Cross-tenant access or insufficient permissions |
-| 404 | Not Found | Resource not found |
-| 500 | Internal Server Error | Server-side errors |
-
-## Security Considerations
-
-### Production Checklist
-
-- [ ] Change default JWT secret to a secure, randomly generated key
-- [ ] Use environment variables for sensitive configuration
-- [ ] Enable HTTPS/TLS
-- [ ] Configure CORS appropriately
-- [ ] Set up proper logging and monitoring
-- [ ] Implement rate limiting
-- [ ] Use connection pooling with appropriate limits
-- [ ] Enable database SSL connections
-- [ ] Regular security updates for dependencies
-- [ ] Implement token refresh mechanism
-- [ ] Add request/response logging for audit trails
-
-### JWT Secret Management
-
-**Never commit JWT secrets to version control!**
-
-Use secure secret management:
-- Environment variables
-- Secret management services (AWS Secrets Manager, HashiCorp Vault, etc.)
-- Encrypted configuration files
-
-### Token Validation
-
-The service validates:
-- Token signature
-- Token expiration
-- Required claims presence
-- Tenant ID consistency
-
-## Testing
-
-### Manual Testing with cURL
-
-**Example: Create a Vehicle**
-```bash
-curl -X POST http://localhost:8080/vehicles \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "X-Tenant-Id: tenant_05" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "Toyota Camry",
-    "price": 25000,
-    "status": "AVAILABLE"
-  }'
-```
-
-**Example: Search Vehicles**
-```bash
-curl -X GET "http://localhost:8080/vehicles?model=Toyota&status=AVAILABLE&page=0&size=10" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "X-Tenant-Id: tenant_05"
-```
-
-### Unit Tests
-
-Run tests with:
-```bash
-mvn test
-```
-
-## Actuator Endpoints
-
-Spring Boot Actuator is configured. Available endpoints:
-
-- `/actuator/health` - Health check
-
-## License
-
-[Specify your license here]
-
-## Support
-
-For issues and questions, please contact [your contact information] or create an issue in the repository.
-
----
-
-**Version:** 0.0.1-SNAPSHOT  
-**Last Updated:** November 2025
-
+- Follow Java naming conventions
+- Use Lombok for reducing boilerplate
+- Implement proper exception handling
+- Add logging for important operations
